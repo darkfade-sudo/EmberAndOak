@@ -46,9 +46,9 @@ class Command(BaseCommand):
         MenuItem.objects.create(category=c_mains, name="Premium Nyama Choma", description="Slow-roasted prime goat meat over hot oak embers, seasoned with coarse sea salt and traditional spices.", price=1850, emoji="🥩", tags="GF,Signature", featured=True, position=1)
         
         # Add realistic demo customers via reservations
-        Reservation.objects.create(name="Wanjiku Mwangi", email="wanjiku.m@gmail.com", phone="+254712345678", res_date=date.today(), res_time=time(19, 0), party_size=2, status="confirmed", code="RES001")
-        Reservation.objects.create(name="Otieno Odhiambo", email="otieno.o@outlook.com", phone="+254722987654", res_date=date.today(), res_time=time(20, 0), party_size=4, status="confirmed", code="RES002")
-        Reservation.objects.create(name="Fatuma Hassan", email="fatuma.h@yahoo.com", phone="+254110123456", res_date=date.today(), res_time=time(18, 30), party_size=6, status="pending", code="RES003")
+        Reservation.objects.create(name="Wanjiku Mwangi", email="wanjiku.m@gmail.com", phone="+254712345678", res_date=date.today(), res_time=time(19, 0), party=2, status="confirmed", code="RES001")
+        Reservation.objects.create(name="Otieno Odhiambo", email="otieno.o@outlook.com", phone="+254722987654", res_date=date.today(), res_time=time(20, 0), party=4, status="confirmed", code="RES002")
+        Reservation.objects.create(name="Fatuma Hassan", email="fatuma.h@yahoo.com", phone="+254110123456", res_date=date.today(), res_time=time(18, 30), party=6, status="pending", code="RES003")
         MenuItem.objects.create(category=c_mains, name="Nyama Choma with Ugali and Sukuma Wiki", description="The ultimate Kenyan classic: tender roasted meat served with steaming hot cornmeal ugali and sautéed collard greens.", price=2100, emoji="🍽️", tags="Signature", featured=True, position=2)
         MenuItem.objects.create(category=c_mains, name="Mukimo with Beef Stew", description="Mashed potatoes blended with sweet corn, green peas, and pumpkin leaves, served alongside rich, slow-cooked highland beef stew.", price=1650, emoji="🍲", tags="Comfort", featured=True, position=3)
         MenuItem.objects.create(category=c_mains, name="Swahili Chicken Pilau", description="Fragrant basmati rice cooked in rich coconut milk and aromatic Swahili spices, served with tender chicken and kachumbari.", price=1550, emoji="🍛", tags="Spicy", featured=False, position=4)
