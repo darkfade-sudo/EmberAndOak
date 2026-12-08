@@ -1,0 +1,90 @@
+{% extends 'bistro/admin/base.html' %}
+{% block content %}
+<header>
+    <h1>Dashboard Overview</h1>
+    <div>
+        <span class="badge badge-confirmed"><i class="fa-regular fa-calendar"></i> Today: {{ today }}</span>
+    </div>
+</header>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="title">Total Reservations</div>
+        <div class="value">{{ total_reservations }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="title">Today's Reservations</div>
+        <div class="value">{{ todays_reservations }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="title">Pending Reservations</div>
+        <div class="value" style="color: var(--warning);">{{ pending_reservations }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="title">Confirmed Reservations</div>
+        <div class="value" style="color: var(--success);">{{ confirmed_reservations }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="title">Total Menu Items</div>
+        <div class="value">{{ total_menu_items }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="color: var(--gold); margin-bottom: 1rem;"><i class="fa-solid fa-clock-rotate-left"></i> Recent Customer Reservations</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Customer</th>
+                <th>Date & Time</th>
+                <th>Party</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in recent_reservations %}
+            <tr>
+                <td><strong>{{ r.code }}</strong></td>
+                <td>{{ r.name }}<br><small style="color: var(--text-muted);">{{ r.phone }}</small></td>
+                <td>{{ r.res_date }} at {{ r.res_time|time:"H:i" }}</td>
+                <td>{{ r.party }} guests</td>
+                <td><span class="badge badge-{{ r.status }}">{{ r.status }}</span></td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-muted);">No reservations found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3 style="color: var(--gold); margin-bottom: 1rem;"><i class="fa-solid fa-user-group"></i> Recent Customers</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Total Bookings</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in customers %}
+            <tr>
+                <td><strong>{{ c.name }}</strong></td>
+                <td>{{ c.email }}</td>
+                <td>{{ c.phone }}</td>
+                <td>{{ c.total_bookings }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center; color: var(--text-muted);">No customer activity yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://emberandoak.co.ke/sitemap.xml

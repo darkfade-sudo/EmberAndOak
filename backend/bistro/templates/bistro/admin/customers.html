@@ -1,0 +1,54 @@
+{% extends 'bistro/admin/base.html' %}
+{% block content %}
+<header>
+    <h1>Customer Management</h1>
+</header>
+
+<div class="card">
+    <div class="filters-bar">
+        <form method="get" action="">
+            <input type="text" name="q" placeholder="Search customers by name, email or phone..." value="{{ search_query }}">
+            <button type="submit" class="btn"><i class="fa-solid fa-search"></i> Search</button>
+            {% if search_query %}
+            <a href="{% url 'admin_customers' %}" class="btn btn-outline">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Customer Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Total Reservations</th>
+                <th>Reservation History</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in customers %}
+            <tr>
+                <td><strong>{{ c.name }}</strong></td>
+                <td>{{ c.email }}</td>
+                <td>{{ c.phone }}</td>
+                <td><span class="badge badge-confirmed">{{ c.bookings|length }} bookings</span></td>
+                <td>
+                    <details>
+                        <summary style="cursor: pointer; color: var(--gold); font-size: 0.9rem;">View Bookings</summary>
+                        <ul style="margin-top: 0.5rem; padding-left: 1.2rem; font-size: 0.85rem; color: var(--text-muted);">
+                            {% for b in c.bookings %}
+                            <li>{{ b.res_date }} @ {{ b.res_time|time:"H:i" }} ({{ b.party }} guests) - <span class="badge badge-{{ b.status }}" style="font-size: 0.65rem;">{{ b.status }}</span></li>
+                            {% endfor %}
+                        </ul>
+                    </details>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-muted);">No customers found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'bistro/admin/base.html' %}
+{% block content %}
+<header>
+    <h1>Menu Management</h1>
+    <button onclick="openNewModal()" class="btn"><i class="fa-solid fa-plus"></i> Add New Dish</button>
+</header>
+
+<div class="card">
+    <h3 style="color: var(--gold); margin-bottom: 1rem;">All Kenyan Dishes</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Icon</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price (KSh)</th>
+                <th>Status</th>
+                <th>Featured</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td style="font-size: 1.5rem;">{{ item.emoji|default:"🍽️" }}</td>
+                <td>
+                    <strong>{{ item.name }}</strong><br>
+                    <small style="color: var(--text-muted);">{{ item.description|truncatechars:60 }}</small>
+                </td>
+                <td>{{ item.category.name }}</td>
+                <td><strong>KSh {{ item.price }}</strong></td>
+                <td>
+                    {% if item.available %}
+                    <span class="badge badge-confirmed">Available</span>
+                    {% else %}
+                    <span class="badge badge-cancelled">Unavailable</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if item.featured %}<i class="fa-solid fa-star" style="color: var(--gold);"></i>{% else %}-{% endif %}
+                </td>
+                <td>
+                    <button onclick="openEditModal('{{ item.id }}', '{{ item.name|escapejs }}', '{{ item.category.id }}', '{{ item.description|escapejs }}', '{{ item.price }}', '{{ item.emoji|escapejs }}', '{{ item.tags|escapejs }}', '{{ item.available|lower }}', '{{ item.featured|lower }}')" class="btn btn-outline" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;"><i class="fa-solid fa-pen"></i></button>
+                    <a href="{% url 'admin_menu_delete' item.id %}" onclick="return confirm('Delete this dish?')" class="btn btn-danger" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;"><i class="fa-solid fa-trash"></i></a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-muted);">No menu items found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal for Add/Edit -->
+<div id="dishModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center;">
+    <div class="card" style="width: 500px; max-width: 90%; max-height: 90vh; overflow-y: auto;">
+        <h3 id="modalTitle" style="color: var(--gold); margin-bottom: 1.5rem;">Add New Dish</h3>
+        <form method="post" action="{% url 'admin_menu_save' %}">
+            {% csrf_token %}
+            <input type="hidden" name="item_id" id="modal_item_id">
+            
+            <div style="margin-bottom: 1rem;">
+                <label>Dish Name</label>
+                <input type="text" name="name" id="modal_name" required>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label>Category</label>
+                <select name="category" id="modal_category" required>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}">{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label>Description</label>
+                <textarea name="description" id="modal_description" rows="3" required></textarea>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label>Price (KSh)</label>
+                <input type="number" step="0.01" name="price" id="modal_price" required>
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label>Emoji / Icon</label>
+                <input type="text" name="emoji" id="modal_emoji" value="🥘">
+            </div>
+
+            <div style="margin-bottom: 1rem;">
+                <label>Tags (comma separated)</label>
+                <input type="text" name="tags" id="modal_tags" placeholder="e.g. Traditional, Spicy">
+            </div>
+
+            <div style="margin-bottom: 1rem; display: flex; gap: 2rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" name="available" id="modal_available" checked style="width: auto;"> Available
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" name="featured" id="modal_featured" style="width: auto;"> Featured Chef Special
+                </label>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+                <button type="button" onclick="closeModal()" class="btn btn-outline">Cancel</button>
+                <button type="submit" class="btn">Save Dish</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openNewModal() {
+    document.getElementById('modalTitle').innerText = 'Add New Dish';
+    document.getElementById('modal_item_id').value = '';
+    document.getElementById('modal_name').value = '';
+    document.getElementById('modal_description').value = '';
+    document.getElementById('modal_price').value = '';
+    document.getElementById('modal_emoji').value = '🥘';
+    document.getElementById('modal_tags').value = '';
+    document.getElementById('modal_available').checked = true;
+    document.getElementById('modal_featured').checked = false;
+    document.getElementById('dishModal').style.display = 'flex';
+}
+
+function openEditModal(id, name, catId, desc, price, emoji, tags, available, featured) {
+    document.getElementById('modalTitle').innerText = 'Edit Dish';
+    document.getElementById('modal_item_id').value = id;
+    document.getElementById('modal_name').value = name;
+    document.getElementById('modal_category').value = catId;
+    document.getElementById('modal_description').value = desc;
+    document.getElementById('modal_price').value = price;
+    document.getElementById('modal_emoji').value = emoji;
+    document.getElementById('modal_tags').value = tags;
+    document.getElementById('modal_available').checked = (available === 'true');
+    document.getElementById('modal_featured').checked = (featured === 'true');
+    document.getElementById('dishModal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('dishModal').style.display = 'none';
+}
+</script>
+{% endblock %}

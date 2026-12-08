@@ -1,0 +1,71 @@
+{% extends 'bistro/admin/base.html' %}
+{% block content %}
+<header>
+    <h1>Reservation Management</h1>
+</header>
+
+<div class="card">
+    <div class="filters-bar">
+        <form method="get" action="">
+            <input type="text" name="q" placeholder="Search by name, phone, code or email..." value="{{ search_query }}" style="flex: 2;">
+            <input type="date" name="date" value="{{ date_filter }}" style="flex: 1;">
+            <select name="status" style="flex: 1;">
+                <option value="">All Statuses</option>
+                <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+                <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+            <button type="submit" class="btn"><i class="fa-solid fa-filter"></i> Filter</button>
+            {% if search_query or date_filter or status_filter %}
+            <a href="{% url 'admin_reservations' %}" class="btn btn-outline">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Customer</th>
+                <th>Date & Time</th>
+                <th>Party</th>
+                <th>Notes</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in reservations %}
+            <tr>
+                <td><strong>{{ r.code }}</strong><br><small>{{ r.created_at|date:"Y-m-d H:i" }}</small></td>
+                <td>
+                    <strong>{{ r.name }}</strong><br>
+                    <small style="color: var(--text-muted);">{{ r.email }}<br>{{ r.phone }}</small>
+                </td>
+                <td>{{ r.res_date }}<br><strong>{{ r.res_time|time:"H:i" }}</strong></td>
+                <td>{{ r.party }} guests</td>
+                <td><small>{{ r.notes|default:"-" }}</small></td>
+                <td><span class="badge badge-{{ r.status }}">{{ r.status }}</span></td>
+                <td>
+                    <form method="post" action="{% url 'admin_reservation_status' r.code %}" style="display: inline-flex; gap: 0.25rem;">
+                        {% csrf_token %}
+                        {% if r.status != 'confirmed' %}
+                        <button type="submit" name="status" value="confirmed" class="btn" style="padding: 0.3rem 0.5rem; font-size: 0.8rem; background: var(--success); color: white;" title="Confirm"><i class="fa-solid fa-check"></i></button>
+                        {% endif %}
+                        {% if r.status != 'rejected' and r.status != 'cancelled' %}
+                        <button type="submit" name="status" value="rejected" class="btn" style="padding: 0.3rem 0.5rem; font-size: 0.8rem; background: var(--warning); color: white;" title="Reject"><i class="fa-solid fa-ban"></i></button>
+                        <button type="submit" name="status" value="cancelled" class="btn btn-danger" style="padding: 0.3rem 0.5rem; font-size: 0.8rem;" title="Cancel"><i class="fa-solid fa-xmark"></i></button>
+                        {% endif %}
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-muted);">No reservations match your criteria.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
